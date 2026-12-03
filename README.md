@@ -66,6 +66,7 @@ On rides the model never saw, the average miss is about 5 minutes (MAE 4.99, RMS
 
 - `predict.py` only needs `pandas`
 - The notebooks also use `geopandas`, `scikit-learn`, and `pyarrow`
+- The A* part (optional) also needs `osmnx`
 
 ## Next steps
 
@@ -133,7 +134,11 @@ Find the quickest order to visit a list of stops, starting and ending at stop 0.
 
 5. **The evaluation runs (needs Person 2's GA).** Make lots of random sets of zones (for example 30 sets at each size) for sizes like 5, 8, and 10, and for different times of day. For each set, get a tour from every method. The GA is random, so run it several times on each set. For each method, record the total minutes, how far above the best tour it is (as a percent), how much better it is than nearest-neighbor (as a percent), and how long it took to run. Then make tables and plots with the averages for each size. For bigger sizes like 15 and 20, brute force can't finish, so compare the GA to nearest-neighbor and random only.
 
-6. **A\* (optional, but nice to have).** Steps 1 to 5 already cover the evaluation the assignment asks for, so skip this one if time is tight. If you do it: load the NYC road map with OSMnx (the download and setup are slow, so start early). Use A* with the road length as the cost and straight-line distance as the heuristic (use the class version if possible). Get the road distance of each leg of a tour and add them up. Then check that A* is giving realistic distances by comparing it to the taxi meter distance for the same pairs of zones. For the meter distance, take the average `trip_distance` for each pair from `data/cleaned/clean_trips.parquet`.
+6. **A\* on the road map (optional, but nice to have).** Steps 1 to 5 already cover the evaluation the assignment asks for, so skip this one if time is tight. If you do it:
+   - **Load the road map.** Use OSMnx to download the NYC road network (the download and setup are slow, so start early). The map is a graph: the nodes are intersections, and the edges are road segments with a length. Use the directed version so one-way streets count.
+   - **Snap each zone to the map.** A taxi zone is an area, not a spot on the road map, so A* can't start or end at a zone directly. For each stop, take the center of the zone (the `lat` and `lon` columns in `zone_coords.csv`) and find the closest intersection on the map. OSMnx has a function for this (`nearest_nodes`; it wants longitude first, then latitude). That intersection stands in for the zone. Do it once per stop and keep the node IDs
+   - **Run A\* between those intersections.** Use road length as the cost and straight-line distance as the heuristic (use the class version if possible). Add up the road distance of every leg of a tour, including the trip back to the start. OSMnx gives lengths in meters, so convert to miles (divide by 1609.34) to match the taxi data
+   - **Check that it's realistic.** Compare the A* road distance to the taxi meter distance for the same pairs of zones. For the meter distance, take the average `trip_distance` for each pair from `data/cleaned/clean_trips.parquet`. They won't match exactly. A zone center isn't always on a road (it can land in a park), the closest intersection can be a block or two away, and the meter number is an average over many rides that don't all start at the center. We're checking that they're close, not identical
 
 **Report section:** the baselines and the evaluation results, plus the A* comparison if it got done.
 
