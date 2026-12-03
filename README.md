@@ -69,7 +69,7 @@ On rides the model never saw, the average miss is about 5 minutes (MAE 4.99, RMS
 
 ## Next steps
 
-These lists are suggestions. If you find a better way once you start, change it and tell the group.
+These lists are suggestions. If you find a better way once you start, change it at will.
 
 ### What our parts have to agree on
 
